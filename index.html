@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>Chemistry Game</title>
+  <!-- ลิงก์ไปหาไฟล์ CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <h2>เกมจับคู่ธาตุ</h2>
+      <p id="question"></p>
+      <div id="options"></div>
+      <p id="result"></p>
+      <button id="nextBtn" style="display:none;">ข้อต่อไป</button>
+    </div>
+
+    <div class="card">
+      <h3>สถิติ</h3>
+      <p>เวลา: <span id="time">0</span> วิ</p>
+      <p>คะแนน: <span id="score">0</span></p>
+      <p>เล่นไปแล้ว: <span id="played">0</span> ข้อ</p>
+      <p>High Score: <span id="highscore">0</span></p>
+    </div>
+  </div>
+
+  <script>
+    const elements = [
+      {symbol:"H", name:"Hydrogen"},
+      {symbol:"He", name:"Helium"},
+      {symbol:"Li", name:"Lithium"},
+      {symbol:"C", name:"Carbon"},
+      {symbol:"N", name:"Nitrogen"},
+      {symbol:"O", name:"Oxygen"},
+      {symbol:"Na", name:"Sodium"},
+      {symbol:"Cl", name:"Chlorine"},
+      {symbol:"Fe", name:"Iron"},
+      {symbol:"Au", name:"Gold"}
+    ];
+
+    let score=0, played=0, startTime=Date.now();
+    let highscore = localStorage.getItem("chemHighscore") || 0;
+    document.getElementById("highscore").textContent = highscore;
+
+    function updateTime(){
+      document.getElementById("time").textContent =
+        Math.floor((Date.now()-startTime)/1000);
+    }
+    setInterval(updateTime,1000);
+
+    let currentAnswer;
+    function newQuestion(){
+      document.getElementById("result").textContent="";
+      document.getElementById("nextBtn").style.display="none";
+
+      let q = elements[Math.floor(Math.random()*elements.length)];
+      currentAnswer = q.name;
+      document.getElementById("question").textContent =
+        "สัญลักษณ์ " + q.symbol + " คือธาตุอะไร?";
+
+      let opts=[q.name];
+      while(opts.length<4){
+        let e=elements[Math.floor(Math.random()*elements.length)];
+        if(!opts.includes(e.name)) opts.push(e.name);
+      }
+      opts.sort(()=>Math.random()-0.5);
+
+      let html="";
+      opts.forEach(o=>{
+        html+=`<button onclick="checkAnswer('${o}')">${o}</button>`;
+      });
+      document.getElementById("options").innerHTML=html;
+    }
+
+    function checkAnswer(ans){
+      let result=document.getElementById("result");
+      played++;
+      if(ans===currentAnswer){
+        score++;
+        result.textContent="ถูกต้อง!";
+        result.style.color="lime";
+      } else {
+        result.textContent="ผิด! คำตอบคือ "+currentAnswer;
+        result.style.color="red";
+      }
+      document.getElementById("score").textContent=score;
+      document.getElementById("played").textContent=played;
+
+      if(score>highscore){
+        highscore=score;
+        localStorage.setItem("chemHighscore",highscore);
+        document.getElementById("highscore").textContent=highscore;
+      }
+      document.getElementById("nextBtn").style.display="inline-block";
+    }
+
+    document.getElementById("nextBtn").onclick=newQuestion;
+    newQuestion();
+  </script>
+</body>
+</html>
